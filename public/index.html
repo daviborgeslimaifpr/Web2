@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistema de Login e Cadastro</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      padding: 30px;
+    }
+    .container {
+      max-width: 380px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px #ccc;
+    }
+    h2 { text-align: center; }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border: 1px solid #aaa;
+      border-radius: 5px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 15px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.9; }
+    .trocar {
+      text-align: center;
+      margin-top: 15px;
+      cursor: pointer;
+      color: blue;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container" id="caixaLogin">
+  <h2>Login</h2>
+
+  <input type="email" id="loginEmail" placeholder="Email">
+  <input type="password" id="loginSenha" placeholder="Senha">
+
+  <button onclick="login()">Entrar</button>
+
+  <p class="trocar" onclick="mostrarCadastro()">Criar uma conta</p>
+</div>
+
+<div class="container" id="caixaCadastro" style="display:none;">
+  <h2>Cadastrar</h2>
+
+  <input type="text" id="nome" placeholder="Nome">
+  <input type="email" id="email" placeholder="Email">
+  <input type="password" id="senha" placeholder="Senha">
+
+  <button onclick="cadastrar(event)">Cadastrar</button>
+
+  <p class="trocar" onclick="mostrarLogin()">Já tenho conta</p>
+</div>
+
+<script>
+  function mostrarCadastro() {
+    document.getElementById("caixaLogin").style.display = "none";
+    document.getElementById("caixaCadastro").style.display = "block";
+  }
+
+  function mostrarLogin() {
+    document.getElementById("caixaLogin").style.display = "block";
+    document.getElementById("caixaCadastro").style.display = "none";
+  }
+
+  function cadastrar(event) {
+    event.preventDefault();
+
+    const nome = document.getElementById("nome").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const senha = document.getElementById("senha").value.trim();
+
+    if (!nome || !email || !senha) {
+      alert("Preencha todos os campos!");
+      return;
+    }
+
+    let usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+
+    // Verifica se já existe
+    let existente = usuarios.find(u => u.email === email);
+
+    if (existente && existente.ativo) {
+      alert("Esse email já está sendo utilizado!");
+      return;
+    }
+
+    if (existente && !existente.ativo) {
+      // Reativar usuário
+      existente.nome = nome;
+      existente.senha = senha;
+      existente.ativo = true;
+    } else {
+      // Novo usuário
+      usuarios.push({
+        nome,
+        email,
+        senha,
+        ativo: true
+      });
+    }
+
+    localStorage.setItem("usuarios", JSON.stringify(usuarios));
+    alert("Usuário cadastrado com sucesso!");
+    mostrarLogin();
+  }
+
+  function login() {
+    const email = document.getElementById("loginEmail").value.trim();
+    const senha = document.getElementById("loginSenha").value.trim();
+
+    let usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+
+    let user = usuarios.find(u => u.email === email && u.senha === senha);
+
+    if (!user) {
+      alert("Email ou senha incorretos.");
+      return;
+    }
+
+    if (!user.ativo) {
+      alert("Sua conta está desativada.");
+      return;
+    }
+
+    // Redireciona para a página de usuários
+    window.location.href = "lista.html";
+  }
+</script>
+
+</body>
+</html>

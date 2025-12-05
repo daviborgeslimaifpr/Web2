@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Lista de Usuários</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { padding: 10px; border-bottom: 1px solid #ccc; text-align: left; }
+    button { padding: 6px 12px; cursor: pointer; border: none; border-radius: 4px; }
+    .desativado { background: #d9534f; color: white; }
+    .ativado { background: #5cb85c; color: white; }
+  </style>
+</head>
+<body>
+
+  <h2>Usuários Cadastrados</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>Email</th>
+        <th>Status</th>
+        <th>Ação</th>
+      </tr>
+    </thead>
+    <tbody id="lista"></tbody>
+  </table>
+
+  <script>
+    function carregarUsuarios() {
+      const usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+      const tbody = document.getElementById("lista");
+      tbody.innerHTML = "";
+
+      usuarios.forEach((user, index) => {
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+          <td>${user.nome}</td>
+          <td>${user.email}</td>
+          <td>${user.ativo ? "Ativo" : "Desativado"}</td>
+          <td>
+            <button class="${user.ativo ? "desativado" : "ativado"}" 
+              onclick="alternarStatus(${index})">
+              ${user.ativo ? "Desativar" : "Ativar"}
+            </button>
+          </td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function alternarStatus(index) {
+      const usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+      usuarios[index].ativo = !usuarios[index].ativo;
+      localStorage.setItem("usuarios", JSON.stringify(usuarios));
+      carregarUsuarios();
+    }
+
+    carregarUsuarios();
+  </script>
+
+</body>
+</html>
